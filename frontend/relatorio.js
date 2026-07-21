@@ -19,6 +19,10 @@ function dataHoje() {
   return `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
 }
 
+function dataHojeBr() {
+  return formatarDataBr(dataHoje());
+}
+
 function calcularPeriodo(tipo) {
   const hoje = new Date();
   const ano = hoje.getFullYear();
@@ -48,10 +52,17 @@ function calcularPeriodo(tipo) {
 }
 
 function formatarTempo(minutos) {
+  minutos = Number(minutos || 0);
   if (minutos < 60) return `${minutos} min`;
   const h = Math.floor(minutos / 60);
   const m = minutos % 60;
   return m > 0 ? `${h}h ${m}min` : `${h}h`;
+}
+
+function atualizarPeriodoLabel(inicio, fim) {
+  const el = document.getElementById('relatorio-periodo-label');
+  if (!el) return;
+  el.innerHTML = `<i class="fas fa-calendar"></i> ${formatarDataExibicao(inicio)} ate ${formatarDataExibicao(fim)}`;
 }
 
 function selecionarPeriodo(tipo, botao) {
@@ -62,8 +73,8 @@ function selecionarPeriodo(tipo, botao) {
   const filtroPersonalizado = document.getElementById('filtro-personalizado');
   if (tipo === 'personalizado') {
     filtroPersonalizado.classList.remove('d-none');
-    document.getElementById('data-inicio').value = dataHoje();
-    document.getElementById('data-fim').value = dataHoje();
+    document.getElementById('data-inicio').value = dataHojeBr();
+    document.getElementById('data-fim').value = dataHojeBr();
     return;
   }
 
@@ -75,8 +86,8 @@ async function buscarRelatorio() {
   let inicio, fim;
 
   if (periodoAtual === 'personalizado') {
-    inicio = document.getElementById('data-inicio').value;
-    fim = document.getElementById('data-fim').value;
+    inicio = dataBrParaIso(document.getElementById('data-inicio').value);
+    fim = dataBrParaIso(document.getElementById('data-fim').value);
     if (!inicio || !fim) {
       mostrarErro('Selecione as datas de início e fim.');
       return;
@@ -117,16 +128,67 @@ async function buscarRelatorio() {
   }
 }
 
+function renderizarEvolucaoDiaria(evolucao) {
+  const section = document.getElementById('evolucao-diaria-section');
+  const container = document.getElementById('evolucao-bars');
+  if (!section || !container) return;
+  if (!evolucao || evolucao.length === 0) { section.style.display = 'none'; return; }
+
+  const maxMin = Math.max(...evolucao.map(e => e.minutos), 1);
+  container.innerHTML = evolucao.map(e => {
+    const h = Math.round((e.minutos / maxMin) * 72);
+    const label = e.data ? e.data.slice(5) : '';
+    return `<div class="d-flex flex-column align-items-center" style="min-width:32px;">
+      <div style="height:${h}px;width:20px;background:linear-gradient(180deg,#6d5dfb,#a78bfa);border-radius:4px 4px 0 0;" title="${e.minutos} min"></div>
+      <span style="font-size:0.6rem;color:#94a3b8;margin-top:2px;">${label}</span>
+    </div>`;
+  }).join('');
+  section.style.removeProperty('display');
+}
+
+function renderizarComparativoMetas(comparativo) {
+  const section = document.getElementById('comparativo-metas-section');
+  const lista = document.getElementById('comparativo-metas-lista');
+  if (!section || !lista) return;
+  if (!comparativo || comparativo.length === 0) { section.style.display = 'none'; return; }
+
+  lista.innerHTML = comparativo.map(m => {
+    const pct = m.percentual;
+    const corBarra = pct >= 100 ? '#16a34a' : pct >= 50 ? '#f59e0b' : '#ef4444';
+    return `<div class="mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="fw-semibold" style="font-size:0.9rem;">${m.nome}</span>
+        <span class="small text-muted">${formatarTempo(m.estudado_min)} / ${formatarTempo(m.meta_min)}</span>
+      </div>
+      <div style="background:#f1f5f9;border-radius:99px;height:10px;overflow:hidden;">
+        <div style="height:10px;width:${pct}%;background:${corBarra};border-radius:99px;transition:width .4s;"></div>
+      </div>
+      <span class="small fw-bold" style="color:${corBarra};">${pct}% concluído</span>
+    </div>`;
+  }).join('');
+  section.style.removeProperty('display');
+}
+
 function renderizarRelatorio(dados) {
   dadosRelatorio = dados;
   document.getElementById('btns-exportar').style.removeProperty('display');
   const { resumo, por_disciplina, periodo } = dados;
+  atualizarPeriodoLabel(periodo.inicio, periodo.fim);
 
   // Atualiza cards de resumo
   document.getElementById('resumo-tempo').textContent = formatarTempo(resumo.total_minutos);
   document.getElementById('resumo-sessoes').textContent = resumo.total_sessoes;
   document.getElementById('resumo-tarefas').textContent = resumo.total_tarefas;
+  const diasPeriodo = Math.max(1, Math.floor((new Date(periodo.fim) - new Date(periodo.inicio)) / 86400000) + 1);
+  document.getElementById('resumo-media').textContent = formatarTempo(Math.floor(Number(resumo.total_minutos || 0) / diasPeriodo));
+  const melhor = Array.isArray(por_disciplina) && por_disciplina.length ? por_disciplina[0] : null;
+  document.getElementById('resumo-melhor-disciplina').textContent = melhor?.nome || '-';
+  document.getElementById('resumo-melhor-disciplina-sub').textContent = melhor ? `${formatarTempo(melhor.minutos)} no periodo` : 'Sem sessoes registradas';
+  const metaPct = Math.min(100, Math.round((Number(resumo.total_minutos || 0) / 600) * 100));
+  document.getElementById('resumo-meta-periodo').textContent = `${metaPct}%`;
+  document.getElementById('resumo-meta-barra').style.width = `${metaPct}%`;
   document.getElementById('cards-resumo').style.removeProperty('display');
+  renderizarCardsLateraisRelatorio(resumo);
 
   const resultado = document.getElementById('resultado');
 
@@ -137,6 +199,11 @@ function renderizarRelatorio(dados) {
         <p class="mb-0 fw-semibold">Nenhum estudo registrado no período selecionado.</p>
         <p class="small mt-1">Registre uma sessão de estudo para ver seu relatório aqui.</p>
       </div>`;
+    const ev = document.getElementById('evolucao-diaria-section');
+    const cm = document.getElementById('comparativo-metas-section');
+    if (ev) ev.style.display = 'none';
+    if (cm) cm.style.display = 'none';
+    renderizarComparativoMetas(dados.comparativo_metas);
     return;
   }
 
@@ -186,6 +253,38 @@ function renderizarRelatorio(dados) {
         <tbody>${linhas}</tbody>
       </table>
     </div>`;
+
+  renderizarEvolucaoDiaria(dados.evolucao_diaria);
+  renderizarComparativoMetas(dados.comparativo_metas);
+}
+
+async function renderizarCardsLateraisRelatorio(resumo) {
+  const metaCard = document.getElementById('relatorio-meta-card');
+  if (metaCard) {
+    const pct = Math.min(100, Math.round((Number(resumo.total_minutos || 0) / 600) * 100));
+    const valor = metaCard.querySelector('.stat-value');
+    const barra = metaCard.querySelector('.progress-fill');
+    if (valor) valor.textContent = `${pct}%`;
+    if (barra) barra.style.width = `${pct}%`;
+  }
+
+  const conquistasCard = document.getElementById('relatorio-conquistas-card');
+  if (!conquistasCard) return;
+
+  try {
+    const res = await fetch('/api/conquistas', { headers: cabecalhos() });
+    const dados = res.ok ? await res.json() : { conquistas: [] };
+    const conquistas = (dados.conquistas || []).filter(c => c.status === 'desbloqueada').slice(0, 3);
+    const conteudo = conquistas.length ? conquistas.map(c => `
+      <div class="history-item">
+        <div class="badge-medal" style="background:#6d5dfb;width:46px;height:46px"><i class="fas fa-trophy"></i></div>
+        <div><div class="history-title">${c.co_titulo || c.titulo || 'Conquista'}</div><div class="history-meta">${c.co_descricao || c.descricao || 'Desbloqueada pelo seu progresso'}</div></div>
+      </div>`).join('') : '<p class="text-muted fw-bold mb-0">Nenhuma conquista desbloqueada ainda.</p>';
+
+    conquistasCard.innerHTML = `<h3 class="card-title mb-3"><span class="pixel-icon icon-yellow"><i class="fas fa-star"></i></span> Conquistas recentes</h3>${conteudo}`;
+  } catch (erro) {
+    conquistasCard.innerHTML = '<h3 class="card-title mb-3"><span class="pixel-icon icon-yellow"><i class="fas fa-star"></i></span> Conquistas recentes</h3><p class="text-muted fw-bold mb-0">Nao foi possivel carregar conquistas.</p>';
+  }
 }
 
 function mostrarErro(mensagem) {
@@ -386,5 +485,10 @@ document.addEventListener('DOMContentLoaded', () => {
     window.location.href = '/login';
     return;
   }
+  if (typeof inicializarCampoData === 'function') {
+    inicializarCampoData('#data-inicio');
+    inicializarCampoData('#data-fim');
+  }
+  carregarUsuarioAtual();
   buscarRelatorio();
 });
