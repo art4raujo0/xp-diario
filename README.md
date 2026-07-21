@@ -1,12 +1,12 @@
 # XP Diário — Sistema de Acompanhamento e Gamificação de Estudos
 
-O **XP Diário** é uma aplicação web desenvolvida para auxiliar estudantes no acompanhamento, planejamento e gamificação de suas rotinas de estudo. Através de um painel consolidado, o sistema monitora a sequência de dias estudados (*streak*), o progresso de metas periódicas e o cadastro de matérias.
+O **XP Diário** é uma aplicação web desenvolvida para auxiliar estudantes no acompanhamento, planejamento e gamificação de suas rotinas de estudo. Através de um painel consolidado (*Dashboard*), o sistema monitora a sequência de dias estudados (*streak*), o progresso de metas periódicas, cadastro de matérias, tarefas, cronogramas de estudo, relatórios, conquistas desbloqueáveis e perfis de usuário.
 
 ---
 
 ## 🎯 Objetivo do Projeto
 
-Proporcionar uma experiência visual, simples e direta para que o estudante mantenha o foco e a consistência nos estudos, visualizando o impacto diário de suas atividades e o atingimento de suas metas.
+Proporcionar uma experiência visual, simples e gamificada para que o estudante mantenha a consistência nos estudos, visualizando a evolução por pontos, níveis e metas diárias/semanais.
 
 ---
 
@@ -14,76 +14,87 @@ Proporcionar uma experiência visual, simples e direta para que o estudante mant
 
 ### Backend
 - **Node.js**: Ambiente de execução (CommonJS).
-- **Express.js (v5.2.1)**: Servidor HTTP e API REST (`backend/server.js`).
-- **PostgreSQL (Neon Serverless)**: Banco de dados relacional em nuvem (`backend/src/config/db.js`).
-- **`pg` (v8.20.0)**: Driver do PostgreSQL.
-- **`jsonwebtoken` (v9.0.3)** e **`bcrypt` (v6.0.0)**: Gestão de autenticação e criptografia de senhas.
-- **`dayjs` (v1.11.20)**: Cálculo de datas e sequências (*streak*).
+- **Express.js (v5.2.1)**: API REST e servidor de arquivos estáticos (`backend/server.js`).
+- **PostgreSQL (Neon Serverless)**: Banco de dados relacional com migrações automáticas (`backend/src/config/migrar.js`).
+- **`pg` (v8.20.0)**: Driver nativo do PostgreSQL.
+- **`jsonwebtoken` (v9.0.3)** e **`bcrypt` (v6.0.0)**: Autenticação JWT e hash de senhas.
+- **`dayjs` (v1.11.20)**: Manipulação de datas e cálculo de *streak*.
+- **`node-cron` (v3.0.3)**, **`nodemailer` (v8.0.7)**, **`resend` (v6.12.3)**: Agendamento e envio de notificações.
 
 ### Frontend
-- **HTML5 & Vanilla JavaScript (ES6+)**: Interface dinâmica sem dependência de frameworks pesados (`backend/public/`).
-- **Bootstrap 5.3 (via CDN)** e **FontAwesome 6.0 (via CDN)**: Estilização responsiva e iconografia.
+- **HTML5 & Vanilla JavaScript (ES6+)**: Interface desacoplada localizada na pasta [`frontend/`](file:///c:/Users/Dan13/OneDrive/Documentos/Projetos%20dev/Pessoais/xp-diario/frontend/).
+- **Bootstrap 5.3 (via CDN)** e **FontAwesome 6.0 (via CDN)**: Estilização responsiva.
 
 ---
 
 ## 💻 Instalação e Execução
 
 ### Pré-requisitos
-- **Node.js** (v18 ou superior recomendado).
+- **Node.js** (v18 ou superior).
 - Instância do **PostgreSQL** (ou conta na nuvem Neon DB).
 
-### Passos de Instalação
+### Passos de Execução Local
 
-1. Clone o repositório e navegue até a pasta do backend:
+1. Instale as dependências na pasta `backend/`:
    ```bash
    cd backend
-   ```
-
-2. Instale as dependências:
-   ```bash
    npm install
    ```
 
-3. Configure o arquivo `.env` na pasta `backend/`:
-   Crie ou edite o arquivo `backend/.env` baseado no exemplo `backend/.env.example`:
+2. Configure o arquivo `backend/.env`:
    ```env
    DATABASE_URL=postgresql://usuario:senha@host:5432/nomedobanco?sslmode=require
    JWT_SECRET=sua_chave_secreta_aqui
    ```
 
-4. Execute o banco de dados:
-   Execute os scripts de migração SQL localizados em `backend/sql/`:
-   - `backend/sql/001_create_atividade.sql`
-   - `backend/sql/002_create_usuarios.sql`
-
-5. Inicie o servidor:
+3. Inicie o servidor (as migrações SQL serão executadas automaticamente no boot):
    ```bash
-   node server.js
+   npm start
    ```
 
-6. Acesse no navegador:
-   - Tela de Login: `http://localhost:3000/`
-   - Dashboard principal: `http://localhost:3000/app`
+4. Acesse no navegador:
+   - Login: `http://localhost:3000/`
+   - Dashboard: `http://localhost:3000/app`
+
+---
+
+## 📡 Endpoints Principais da API REST
+
+- `POST /api/login` — Autenticação e emissão de JWT
+- `POST /api/cadastro` — Cadastro de usuário
+- `GET|POST|PUT|DELETE /api/materias` — Gestão de matérias
+- `GET|POST|PUT|DELETE /api/metas` — Gestão de metas (autenticado)
+- `GET|POST /api/atividades` — Registro de sessões de estudo (autenticado)
+- `GET /api/streak` — Sequência de dias estudados (autenticado)
+- `GET /api/progresso` — Resumo de progresso e estatísticas (autenticado)
+- `GET /api/conquistas` — Conquistas e pontuação (autenticado)
+- `GET|PUT /api/perfil` — Perfil do usuário (autenticado)
+- `GET|POST|PUT /api/cronogramas` — Cronograma de estudos (autenticado)
+- `GET|POST|PUT|DELETE /api/tarefas` — Gestão de tarefas (autenticado)
+- `GET /api/relatorio` — Relatórios analíticos de estudo (autenticado)
+- `GET|POST /api/turmas` — Gestão de turmas/grupos (autenticado)
+- `GET /api/notificacoes` — Notificações agendadas (autenticado)
 
 ---
 
 # Organização do Projeto
 
-O repositório é estruturado segundo o **Padrão Corporativo de Desenvolvimento Assistido por IA**, segregando responsabilidades em quatro diretórios principais:
+O repositório é estruturado segundo o **Padrão Corporativo de Desenvolvimento Assistido por IA**:
 
-- **`docs/`**: Contém toda a documentação técnica de engenharia, arquitetura, especificações de rotas REST, padrões, exemplos de chamadas e backlog técnico.
-- **`.ai/`**: Centraliza os manuais operacionais para agentes de IA, onboarding agnóstico, regras de governança, mapa do contexto e memória permanente do projeto.
-- **`.meta/`**: Armazena artefatos analíticos resultantes de auditorias técnicas, inventários de ativos, matrizes de métricas, mapa de dependências e índice de arquivos.
-- **`backend/`**: Código-fonte executável da aplicação Node.js/Express, scripts SQL e arquivos de interface frontend.
+- **`frontend/`**: Interface web (HTML/CSS/JS) desacoplada e servida pelo backend.
+- **`backend/`**: API REST Express, serviços, middlewares de autenticação, migrações e conexão PostgreSQL.
+- **`docs/`**: Documentação técnica de engenharia, arquitetura, contrato de APIs REST, padrões e backlog.
+- **`.ai/`**: Manuais operacionais para agentes de IA, onboarding agnóstico, regras de governança e memória.
+- **`.meta/`**: Artefatos analíticos de auditoria, inventários, grafo de dependências e métricas.
 
 ---
 
 # Documentação
 
-Abaixo encontram-se os links para **TODOS** os documentos da rede de conhecimento do repositório:
+Abaixo encontram-se os links para **TODOS** os documentos do repositório:
 
 ### 🏛️ Governança & Entrada (Raiz & `.ai/`)
-- 📖 [README.md](file:///c:/Users/Dan13/OneDrive/Documentos/Projetos%20dev/Pessoais/xp-diario/README.md) — Visão geral e execução do projeto para humanos (este arquivo).
+- 📖 [README.md](file:///c:/Users/Dan13/OneDrive/Documentos/Projetos%20dev/Pessoais/xp-diario/README.md) — Visão geral e execução do projeto (este arquivo).
 - 📌 [CHANGELOG.md](file:///c:/Users/Dan13/OneDrive/Documentos/Projetos%20dev/Pessoais/xp-diario/CHANGELOG.md) — Lançamentos e notas de versão para humanos.
 - 📝 [CHANGELOG_AI.md](file:///c:/Users/Dan13/OneDrive/Documentos/Projetos%20dev/Pessoais/xp-diario/CHANGELOG_AI.md) — Registro imutável de alterações efetuadas por IAs.
 - 🚀 [.ai/BOOTSTRAP_PROJECT.md](file:///c:/Users/Dan13/OneDrive/Documentos/Projetos%20dev/Pessoais/xp-diario/.ai/BOOTSTRAP_PROJECT.md) — Guia de onboarding agnóstico para qualquer IA.

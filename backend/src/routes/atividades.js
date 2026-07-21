@@ -1,5 +1,7 @@
 const express = require("express");
 const pool = require("../config/db");
+const { autenticar } = require("../middlewares/auth");
+const { desbloquearConquistasElegiveis } = require("../services/conquistasService");
 
 const router = express.Router();
 
@@ -49,18 +51,25 @@ function tratarErroDependenciaBanco(error, res) {
   return null;
 }
 
-router.get("/", async (req, res) => {
+router.get("/", autenticar, async (req, res) => {
   try {
+    const usuarioId = req.usuario.id;
+
     const result = await pool.query(`
       SELECT
         a.*,
         d.di_disciplina
       FROM atividade a
       INNER JOIN disciplina d ON d.di_id = a.at_disciplina
+      WHERE a.at_usuario_id = $1
       ORDER BY a.at_data DESC, a.at_id DESC
-    `);
+    `, [usuarioId]);
 
-    res.json(result.rows);
+    res.json({
+      sucesso: true,
+      total: result.rows.length,
+      historico: result.rows
+    });
   } catch (error) {
     console.error("Erro ao buscar atividades:", error);
 
@@ -74,8 +83,9 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.post("/", async (req, res) => {
+router.post("/", autenticar, async (req, res) => {
   try {
+    const usuarioId = req.usuario.id;
     const disciplinaId = Number(req.body.at_disciplina);
     const tempoMin = Number(req.body.at_tempo_min);
     const tarefasConcluidas = req.body.at_tarefas_concluidas === undefined || req.body.at_tarefas_concluidas === null || req.body.at_tarefas_concluidas === ""
@@ -121,21 +131,41 @@ router.post("/", async (req, res) => {
 
     const result = await pool.query(
       `INSERT INTO atividade
-      (at_disciplina, at_tempo_min, at_tarefas_concluidas, at_data, at_descricao)
-      VALUES ($1, $2, $3, $4, $5)
+      (at_disciplina, at_tempo_min, at_tarefas_concluidas, at_data, at_descricao, at_usuario_id)
+      VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING *`,
       [
         disciplinaId,
         tempoMin,
         tarefasConcluidas,
         dataAtividade,
-        descricao || null
+        descricao || null,
+        usuarioId
       ]
     );
 
+    const pontosResult = await pool.query(
+      `UPDATE usuarios
+       SET us_pontos_total = COALESCE(us_pontos_total, 0) + $1
+       WHERE us_id = $2
+       RETURNING us_pontos_total`,
+      [tempoMin, usuarioId]
+    );
+
+    const desbloqueio = await desbloquearConquistasElegiveis(usuarioId);
+
     res.status(201).json({
-      ...result.rows[0],
-      di_disciplina: disciplinaResult.rows[0].di_disciplina
+      sucesso: true,
+      mensagem: "Registro de estudo salvo com sucesso",
+      dados: {
+        ...result.rows[0],
+        di_disciplina: disciplinaResult.rows[0].di_disciplina
+      },
+      pontuacao: {
+        pontosGanhos: tempoMin,
+        totalPontos: Number(pontosResult.rows[0]?.us_pontos_total || 0)
+      },
+      conquistasDesbloqueadas: desbloqueio.desbloqueadasAgora
     });
   } catch (error) {
     console.error("Erro ao registrar atividade:", error);
