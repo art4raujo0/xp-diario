@@ -15,21 +15,18 @@
       <a class="brand" href="/login">
         <div class="brand-icon"></div>
         <div>
-          <div class="brand-name">XP<br><span class="brand-purple">Diario</span></div>
+          <div class="brand-name auth-brand-name">XP<br><span class="brand-purple">Diário</span></div>
           <div class="brand-sub">Controle de Rotina de Estudos</div>
         </div>
       </a>
       <h1 class="auth-title">Transforme seus estudos em uma grande aventura!</h1>
       <p class="auth-copy">Organize sua rotina, ganhe XP, mantenha seu streak e alcance novos niveis todos os dias.</p>
-      <div class="auth-stage">
-        <div class="pixel-student"><span class="pixel-book"></span></div>
-        <div class="pixel-slime"></div>
-      </div>
+      <div class="auth-stage"></div>
       <div class="speech-bubble auth-bubble">Cada minuto de foco te deixa mais perto do seu objetivo! ✨</div>
       <div class="auth-score">
-        <div>🔥 <strong>23</strong><br><small>dias seguidos</small></div>
-        <div>⭐ <strong>640 XP</strong><br><small>para o proximo nivel</small></div>
-        <div>🧰 <strong>Recompensas</strong><br><small>te esperam!</small></div>
+        <div><span class="auth-score-icon"><i class="fa-solid fa-fire-flame-curved"></i></span> <strong>23</strong><br><small>dias seguidos</small></div>
+        <div><span class="auth-score-icon"><i class="fa-solid fa-star"></i></span> <strong>640 XP</strong><br><small>para o próximo nível</small></div>
+        <div><span class="auth-score-icon"><i class="fa-solid fa-gift"></i></span> <strong>Recompensas</strong><br><small>te esperam!</small></div>
       </div>
     </section>
 
@@ -82,14 +79,7 @@
               <button type="button" class="toggle-senha" onclick="toggleSenha('confirmarSenha', this)" tabindex="-1"><i class="fas fa-eye"></i></button>
             </div>
           </div>
-          <div class="mb-3">
-            <label for="objetivo_estudo" class="form-label">Objetivo de estudo <span class="text-muted fw-normal small">(opcional)</span></label>
-            <input type="text" class="form-control" id="objetivo_estudo" maxlength="255" placeholder="Ex: Passar no vestibular, aprender programa&ccedil;&atilde;o...">
-          </div>
-          <div class="mb-4">
-            <label for="horas_disponiveis" class="form-label">Horas dispon&iacute;veis por dia <span class="text-muted fw-normal small">(opcional)</span></label>
-            <input type="number" class="form-control" id="horas_disponiveis" min="0.5" max="24" step="0.5" placeholder="Ex: 2, 4, 6...">
-          </div>
+
           <button type="submit" class="btn btn-primary w-100 py-3" id="btn-cadastrar"><i class="fas fa-star me-2"></i>Criar conta</button>
           <p class="small text-muted text-center fw-bold mt-4 mb-0">Ja tem uma conta? <a href="/login" class="small-link">Entrar</a></p>
         </form>
