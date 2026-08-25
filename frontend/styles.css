@@ -74,7 +74,7 @@ a { color: inherit; }
   height: 60px;
   border-radius: 16px;
   position: relative;
-  background-image: url("pixel art/pixel art/icone.png");
+  background-image: url("/assets/icone.png");
   background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
@@ -417,16 +417,6 @@ a { color: inherit; }
   box-shadow: 0 24px 42px rgba(67, 56, 202, 0.24);
 }
 
-.hero-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-
-  background-size: 78px 62px, 112px 96px;
-  background-position: 18px 22px, 70px 10px;
-  animation: sparkle 6s linear infinite;
-}
-
 .hero-card > * { position: relative; z-index: 2; }
 
 .hero-copy {
@@ -482,21 +472,6 @@ a { color: inherit; }
   color: black;
 }
 
-.pixel-platform {
-  position: absolute;
-  left: 24px;
-  bottom: 0;
-  width: 230px;
-  height: 92px;
-  border-top: 10px solid #74dd72;
-  background:
-    linear-gradient(45deg, #7c4f38 25%, transparent 25%) 0 0 / 24px 24px,
-    linear-gradient(-45deg, #5f3729 25%, transparent 25%) 0 0 / 24px 24px,
-    #8a5a3e;
-  box-shadow: inset 0 12px 0 #2fb85d;
-  border-radius: 18px 18px 0 0;
-}
-
 .pixel-student {
   width: 112px;
   height: 118px;
@@ -540,13 +515,6 @@ a { color: inherit; }
     12px 22px 0 -3px #ffffff;
 }
 
-.hero-student {
-  position: absolute;
-  left: 88px;
-  bottom: 78px;
-  z-index: 3;
-}
-
 .pixel-book {
   position: absolute;
   width: 36px;
@@ -588,6 +556,16 @@ a { color: inherit; }
   background-image: url('/assets/icones-cronograma.png');
   background-size: 224px 168px;
   background-position: 0 -67px;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.pixel-slime {
+  width: 56px;
+  height: 56px;
+  background-image: url('/assets/icones-cronograma.png');
+  background-size: 224px 168px;
+  background-position: -184px -69px;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
@@ -1271,21 +1249,6 @@ textarea.form-control {
   border-radius: 28px 28px 0 0;
 }
 
-.auth-stage .pixel-student {
-  position: absolute;
-  left: 150px;
-  bottom: 72px;
-  transform: scale(1.92);
-  transform-origin: bottom center;
-}
-
-.auth-stage .pixel-slime {
-  position: absolute;
-  left: 382px;
-  bottom: 52px;
-  transform: scale(0.96);
-}
-
 .auth-bubble {
   position: absolute;
   left: 334px;
@@ -1741,9 +1704,7 @@ textarea.form-control {
   .app-topbar { flex-wrap: wrap; }
   .search-pill { max-width: none; min-width: 100%; order: 2; }
   .grid-2, .grid-3, .dashboard-side { grid-template-columns: 1fr; }
-  .hero-copy { margin-left: 0; padding-top: 150px; }
-  .hero-student { left: 44px; bottom: auto; top: 38px; }
-  .pixel-platform { width: 180px; height: 72px; bottom: auto; top: 164px; }
+  .hero-copy { margin-left: 0; }
   .hero-stats { grid-template-columns: 1fr; }
   .slime-corner { display: none; }
 }
@@ -1763,8 +1724,6 @@ textarea.form-control {
   .auth-card { padding: 22px; }
   .auth-title { font-size: 1.65rem; }
   .auth-stage { left: 20px; right: 20px; height: 250px; }
-  .auth-stage .pixel-student { left: 82px; bottom: 56px; transform: scale(1.34); }
-  .auth-stage .pixel-slime { left: 236px; bottom: 40px; transform: scale(0.78); }
   .auth-books { left: 20px; bottom: 34px; transform: scale(0.85); }
   .auth-mug { left: 214px; bottom: 32px; transform: scale(0.82); }
   .auth-bubble, .auth-score { display: none; }

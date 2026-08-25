@@ -20,13 +20,16 @@ document.getElementById('form-login').addEventListener('submit', async (event) =
             body: JSON.stringify({ email, senha })
         });
 
-        const dados = await resposta.json();
+        let dados;
+        try {
+            dados = await resposta.json();
+        } catch (erroParse) {
+            throw new Error('Resposta inesperada do servidor.');
+        }
 
         // Se o status da resposta for 200 (OK)
         if (resposta.ok) {
             // SUCESSO!
-            console.log("Sucesso! Token recebido:", dados.token);
-            
             // Salva o token da sessão no navegador
             localStorage.setItem('xp_diario_token', dados.token);
             
@@ -47,9 +50,11 @@ document.getElementById('form-login').addEventListener('submit', async (event) =
         }
 
     } catch (erro) {
-        // Se o servidor estiver desligado ou der erro de rede
+        // Se o servidor estiver desligado, der erro de rede, ou responder algo que não é JSON
         console.error("Erro fatal de conexão:", erro);
         divMensagem.className = 'mt-3 text-danger small text-center fw-bold';
-        divMensagem.textContent = 'Erro ao conectar com o servidor. Verifique se o backend está a correr.';
+        divMensagem.textContent = erro instanceof TypeError
+            ? 'Erro ao conectar com o servidor. Verifique se o backend está a correr.'
+            : erro.message;
     }
 });
