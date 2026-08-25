@@ -1,3 +1,7 @@
 node_modules/
 .env
 *.log
+
+# Scripts de scratch/debug
+gerar
+gerar.js

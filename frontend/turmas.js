@@ -47,7 +47,7 @@ function renderizarListaProfessor(turmas) {
       <div class="d-flex align-items-start justify-content-between gap-3 flex-wrap">
         <div style="min-width:0;flex:1;">
           <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
-            <span class="fw-bold" style="color:#1e293b;font-size:1rem;">${t.tu_nome}</span>
+            <span class="fw-bold" style="color:#1e293b;font-size:1rem;">${escapeHtml(t.tu_nome)}</span>
             <span class="badge rounded-pill" style="background:${t.tu_ativa ? '#dcfce7' : '#f1f5f9'};color:${t.tu_ativa ? '#16a34a' : '#94a3b8'};font-size:0.7rem;font-weight:600;">
               ${t.tu_ativa ? 'Ativa' : 'Inativa'}
             </span>
@@ -68,7 +68,7 @@ function renderizarListaProfessor(turmas) {
           <button class="btn btn-sm" style="background:#f1f5f9;color:#1e293b;border:none;border-radius:8px;font-size:0.8rem;" onclick="abrirDetalhes(${t.tu_id})">
             <i class="fas fa-eye me-1"></i>Alunos
           </button>
-          <button class="btn btn-sm" style="background:#f1f5f9;color:#1e293b;border:none;border-radius:8px;font-size:0.8rem;" onclick="abrirEditar(${t.tu_id},${JSON.stringify(t.tu_nome)},${t.tu_ativa})">
+          <button class="btn btn-sm" style="background:#f1f5f9;color:#1e293b;border:none;border-radius:8px;font-size:0.8rem;" onclick="abrirEditar(${t.tu_id},${escapeHtml(JSON.stringify(t.tu_nome))},${t.tu_ativa})">
             <i class="fas fa-pencil me-1"></i>Editar
           </button>
         </div>
@@ -158,13 +158,13 @@ async function abrirDetalhes(turmaId) {
         ${alunos.map(a => `
           <tr>
             <td style="font-size:0.85rem;">
-              <div class="fw-semibold">${a.us_nome}</div>
-              <div class="text-muted" style="font-size:0.75rem;">${a.us_email}</div>
+              <div class="fw-semibold">${escapeHtml(a.us_nome)}</div>
+              <div class="text-muted" style="font-size:0.75rem;">${escapeHtml(a.us_email)}</div>
             </td>
             <td class="text-end" style="font-size:0.85rem;color:#463acb;font-weight:600;">${a.us_pontos_total || 0}</td>
             <td class="text-end">
               <button class="btn btn-sm p-1" style="color:#ef4444;border:none;background:none;font-size:0.8rem;"
-                onclick="removerAluno(${turmaId},${a.us_id},${JSON.stringify(a.us_nome)})">
+                onclick="removerAluno(${turmaId},${a.us_id},${escapeHtml(JSON.stringify(a.us_nome))})">
                 <i class="fas fa-times"></i>
               </button>
             </td>
@@ -275,12 +275,12 @@ function renderizarListaAluno(turmas) {
     <div class="card-panel p-4 mb-3">
       <div class="d-flex align-items-center gap-3 flex-wrap">
         <div style="width:44px;height:44px;border-radius:10px;background:#ede9fe;color:#7c3aed;font-weight:700;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-          ${t.tu_nome.charAt(0).toUpperCase()}
+          ${escapeHtml(t.tu_nome.charAt(0).toUpperCase())}
         </div>
         <div style="flex:1;min-width:0;">
-          <div class="fw-bold" style="color:#1e293b;">${t.tu_nome}</div>
+          <div class="fw-bold" style="color:#1e293b;">${escapeHtml(t.tu_nome)}</div>
           <div style="font-size:0.8rem;color:#64748b;">
-            ${t.professor_nome ? '<i class="fas fa-chalkboard-teacher me-1"></i>Prof. ' + t.professor_nome : ''}
+            ${t.professor_nome ? '<i class="fas fa-chalkboard-teacher me-1"></i>Prof. ' + escapeHtml(t.professor_nome) : ''}
             ${t.ta_entrou_em ? ' · Entrou em ' + new Date(t.ta_entrou_em).toLocaleDateString('pt-BR') : ''}
           </div>
         </div>

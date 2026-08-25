@@ -104,7 +104,7 @@
       const disciplinas = await res.json();
       const selectModal = document.getElementById('disciplina');
       const selectFiltro = document.getElementById('filtro-disciplina');
-      const opts = disciplinas.map((d) => `<option value="${d.di_id}">${d.di_disciplina}</option>`).join('');
+      const opts = disciplinas.map((d) => `<option value="${d.di_id}">${escapeHtml(d.di_disciplina)}</option>`).join('');
       selectModal.innerHTML = `<option value="">Todas</option>${opts}`;
       selectFiltro.innerHTML = `<option value="">Todas as disciplinas</option>${opts}`;
     }
@@ -117,7 +117,7 @@
       }
       const tipoCor = { diaria: '#eff6ff', semanal: '#f0fdf4', mensal: '#fff7ed' };
       const tipoTextCor = { diaria: '#3b82f6', semanal: '#16a34a', mensal: '#ea580c' };
-      lista.innerHTML = `<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Tipo</th><th>Tempo</th><th>Disciplina</th><th>Data</th><th class="text-end">Acoes</th></tr></thead><tbody>${metas.map((meta) => `<tr><td><span class="badge rounded-pill" style="background:${tipoCor[meta.me_tipo] || '#f1f5f9'};color:${tipoTextCor[meta.me_tipo] || '#64748b'};padding:5px 12px;font-size:0.75rem;">${meta.me_tipo}</span></td><td class="fw-semibold">${meta.me_tempo_min} min</td><td class="text-muted">${meta.di_disciplina || 'Todas'}</td><td style="font-size:0.85rem;color:#94a3b8;">${formatarDataBr(meta.me_data_inicio)}</td><td class="text-end"><button class="btn-icon me-1" onclick='editar(${JSON.stringify(meta)})'><i class="fas fa-edit"></i></button><button class="btn-icon danger" onclick="deletar(${meta.me_id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+      lista.innerHTML = `<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead><tr><th>Tipo</th><th>Tempo</th><th>Disciplina</th><th>Data</th><th class="text-end">Acoes</th></tr></thead><tbody>${metas.map((meta) => `<tr><td><span class="badge rounded-pill" style="background:${tipoCor[meta.me_tipo] || '#f1f5f9'};color:${tipoTextCor[meta.me_tipo] || '#64748b'};padding:5px 12px;font-size:0.75rem;">${meta.me_tipo}</span></td><td class="fw-semibold">${meta.me_tempo_min} min</td><td class="text-muted">${escapeHtml(meta.di_disciplina) || 'Todas'}</td><td style="font-size:0.85rem;color:#94a3b8;">${formatarDataBr(meta.me_data_inicio)}</td><td class="text-end"><button class="btn-icon me-1" onclick='editar(${escapeHtml(JSON.stringify(meta))})'><i class="fas fa-edit"></i></button><button class="btn-icon danger" onclick="deletar(${meta.me_id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
     }
 
     function aplicarFiltros() {

@@ -136,7 +136,7 @@ function renderizarDisciplinas(materias, atividades, tarefas) {
     <div class="subject-row">
       <span class="pixel-icon ${classeCor(indice)}"><i class="fas ${iconeMateria(materia.di_disciplina)}"></i></span>
       <div>
-        <strong>${materia.di_disciplina || 'Disciplina'}</strong>
+        <strong>${escapeHtml(materia.di_disciplina) || 'Disciplina'}</strong>
         <div class="progress-track mt-2">
           <div class="progress-fill ${['fill-blue', 'fill-green', 'fill-yellow', 'fill-purple', 'fill-pink'][indice % 5]}" style="width:${resumo.percentual}%"></div>
         </div>
@@ -335,7 +335,7 @@ async function carregarDashboardReal(usuario) {
       cronosEl.innerHTML = cronosHoje.length ? cronosHoje.map((item) => `
         <div class="schedule-row">
           <span class="schedule-time">${String(item.cr_horario_inicio).slice(0, 5)}</span>
-          <strong>${item.di_disciplina || 'Disciplina'}</strong>
+          <strong>${escapeHtml(item.di_disciplina) || 'Disciplina'}</strong>
           <span>${item.cr_duracao_min} min</span>
         </div>`).join('') : '<p class="text-muted fw-bold mb-0">Nenhuma sessao agendada para hoje.</p>';
     }
@@ -348,7 +348,7 @@ async function carregarDashboardReal(usuario) {
         return `
           <div class="task-row">
             <i class="${concluida ? 'fas fa-square-check text-success' : 'far fa-square text-muted'} fs-5"></i>
-            <strong>${item.ta_titulo}</strong>
+            <strong>${escapeHtml(item.ta_titulo)}</strong>
             <span class="badge-soft ${concluida ? 'badge-green' : 'badge-orange'}">${concluida ? 'Concluida' : 'Pendente'}</span>
           </div>`;
       }).join('') : '<p class="text-muted fw-bold mb-0">Nenhuma tarefa cadastrada.</p>';

@@ -1,5 +1,9 @@
 const { Pool } = require('pg')
 
+if (!process.env.DATABASE_URL) {
+    throw new Error('DATABASE_URL nao definida. Configure a variavel de ambiente antes de iniciar o servidor.');
+}
+
 const pool = new Pool ({
     connectionString: process.env.DATABASE_URL,
     ssl:{

@@ -157,7 +157,7 @@ function renderizarComparativoMetas(comparativo) {
     const corBarra = pct >= 100 ? '#16a34a' : pct >= 50 ? '#f59e0b' : '#ef4444';
     return `<div class="mb-3">
       <div class="d-flex justify-content-between align-items-center mb-1">
-        <span class="fw-semibold" style="font-size:0.9rem;">${m.nome}</span>
+        <span class="fw-semibold" style="font-size:0.9rem;">${escapeHtml(m.nome)}</span>
         <span class="small text-muted">${formatarTempo(m.estudado_min)} / ${formatarTempo(m.meta_min)}</span>
       </div>
       <div style="background:#f1f5f9;border-radius:99px;height:10px;overflow:hidden;">
@@ -217,7 +217,7 @@ function renderizarRelatorio(dados) {
         <td>
           <div class="d-flex align-items-center gap-2">
             <span style="width:10px;height:10px;border-radius:50%;background:${corFill};flex-shrink:0;display:inline-block;"></span>
-            <span class="fw-semibold" style="word-break:break-word;">${d.nome}</span>
+            <span class="fw-semibold" style="word-break:break-word;">${escapeHtml(d.nome)}</span>
           </div>
         </td>
         <td style="min-width:120px;">

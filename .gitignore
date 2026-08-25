@@ -1,0 +1,5 @@
+node_modules/
+*.log
+
+# Export do Trello dropado por engano na raiz do repo
+fRLqJyIx - projeto006-xp-diario.json

@@ -61,10 +61,10 @@ async function carregarPerfil() {
 
     document.getElementById('conteudo').innerHTML = `
       <div class="perfil-hero mb-4">
-        <div class="perfil-avatar">${iniciais(perfil.us_nome)}</div>
+        <div class="perfil-avatar">${escapeHtml(iniciais(perfil.us_nome))}</div>
         <div>
-          <div class="perfil-nome">${apelido(perfil.us_nome)}</div>
-          <div class="perfil-email">${perfil.us_email}</div>
+          <div class="perfil-nome">${escapeHtml(apelido(perfil.us_nome))}</div>
+          <div class="perfil-email">${escapeHtml(perfil.us_email)}</div>
           <div class="perfil-email">Classe: <strong style="color:${rank.cor};">${rank.nome}</strong></div>
         </div>
       </div>

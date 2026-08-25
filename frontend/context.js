@@ -128,16 +128,16 @@ function _renderizarOpcoes(turmas) {
       const ativo = ctx.tipo === 'turma' && ctx.turma_id === t.tu_id;
       const inicial = (t.tu_nome || '?').charAt(0).toUpperCase();
       const sub = t.professor_nome
-        ? 'Prof. ' + t.professor_nome
+        ? 'Prof. ' + escapeHtml(t.professor_nome)
         : (t.total_alunos != null ? t.total_alunos + ' aluno(s)' : '');
       const inativa = !t.tu_ativa ? ' · Inativa' : '';
       html += `
-        <div class="ctx-option${ativo ? ' active' : ''}" onclick="selecionarContexto('turma',${t.tu_id},${JSON.stringify(t.tu_nome)})">
+        <div class="ctx-option${ativo ? ' active' : ''}" onclick="selecionarContexto('turma',${t.tu_id},${escapeHtml(JSON.stringify(t.tu_nome))})">
           <div class="ctx-option-icon" style="background:${ativo ? '#463acb' : '#ede9fe'};color:${ativo ? '#fff' : '#7c3aed'};font-weight:700;font-size:0.9rem;">
             ${inicial}
           </div>
           <div style="flex:1;min-width:0;">
-            <div class="ctx-option-nome">${t.tu_nome}</div>
+            <div class="ctx-option-nome">${escapeHtml(t.tu_nome)}</div>
             <div class="ctx-option-sub">${sub}${inativa}</div>
           </div>
           ${ativo ? '<i class="fas fa-circle-check" style="color:#463acb;margin-left:auto;flex-shrink:0;"></i>' : ''}

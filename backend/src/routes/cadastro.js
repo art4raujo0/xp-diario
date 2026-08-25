@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { JWT_SECRET } = require('../config/jwt');
 
 const pool = require('../config/db');
 
@@ -57,7 +58,7 @@ router.post('/', async (req, res) => {
     const usuario = novoUsuario.rows[0];
     const token = jwt.sign(
       { id: usuario.us_id, nome: usuario.us_nome, email: usuario.us_email, tipo: usuario.us_tipo },
-      process.env.JWT_SECRET || 'chave_super_secreta_padrao',
+      JWT_SECRET,
       { expiresIn: '24h' }
     );
 

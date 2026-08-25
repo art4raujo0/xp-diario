@@ -74,7 +74,7 @@ function renderListaTarefas(tarefas) {
     const cor = tarefa.di_cor || '#94a3b8';
     const concluida = tarefa.ta_status === 'concluida';
     const discPill = tarefa.di_disciplina
-      ? `<span class="disc-pill" style="background:${hexToRgba(cor, 0.13)};color:${cor};">${tarefa.di_disciplina}</span>`
+      ? `<span class="disc-pill" style="background:${hexToRgba(cor, 0.13)};color:${cor};">${escapeHtml(tarefa.di_disciplina)}</span>`
       : '';
     const prazo = tarefa.ta_prazo
       ? `<span class="task-date"><i class="fas fa-calendar-days"></i>${formatarData(tarefa.ta_prazo)}</span>`
@@ -85,7 +85,7 @@ function renderListaTarefas(tarefas) {
       ? `<span style="font-size:.72rem;font-weight:700;color:${prioMap[1]};background:${prioMap[1]}18;padding:3px 8px;border-radius:999px;">${prioMap[0]} ${tarefa.ta_prioridade.charAt(0).toUpperCase() + tarefa.ta_prioridade.slice(1)}</span>`
       : '';
     const statusBadge = `<span class="task-badge ${tarefa.ta_status}"><i class="fas ${concluida ? 'fa-circle-check' : 'fa-hourglass-half'}"></i>${concluida ? 'Conc.' : 'Pendente'}</span>`;
-    const desc = tarefa.ta_descricao ? `<div class="task-row-desc">${tarefa.ta_descricao}</div>` : '';
+    const desc = tarefa.ta_descricao ? `<div class="task-row-desc">${escapeHtml(tarefa.ta_descricao)}</div>` : '';
 
     return `<div class="task-row-item${concluida ? ' concluida' : ''}">
   <button class="task-check${concluida ? ' checked' : ''}" title="${concluida ? 'Voltar para pendente' : 'Marcar como concluida'}" onclick="alternarStatus(${tarefa.ta_id}, '${tarefa.ta_status}')">
@@ -93,7 +93,7 @@ function renderListaTarefas(tarefas) {
   </button>
   <div class="task-row-body">
     <div class="task-row-top">
-      <span class="task-row-title${concluida ? ' text-decoration-line-through text-muted' : ''}">${tarefa.ta_titulo || '-'}</span>
+      <span class="task-row-title${concluida ? ' text-decoration-line-through text-muted' : ''}">${escapeHtml(tarefa.ta_titulo) || '-'}</span>
       ${prioridadeBadge}${discPill}${prazo}${statusBadge}
     </div>
     ${desc}
@@ -108,7 +108,7 @@ function renderListaTarefas(tarefas) {
 
 function montarHistoricoHtml(historico) {
   if (!historico.length) return '<div class="text-muted small">Nenhuma movimentacao registrada.</div>';
-  return historico.map((item) => `<div class="history-item"><div class="history-icon"><i class="fas fa-clock-rotate-left"></i></div><div><div class="history-title">${obterTextoHistorico(item)}</div><div class="text-muted small">${item.th_titulo_snapshot}</div><div class="history-meta">${formatarDataHora(item.th_criado_em)}</div></div></div>`).join('');
+  return historico.map((item) => `<div class="history-item"><div class="history-icon"><i class="fas fa-clock-rotate-left"></i></div><div><div class="history-title">${obterTextoHistorico(item)}</div><div class="text-muted small">${escapeHtml(item.th_titulo_snapshot)}</div><div class="history-meta">${formatarDataHora(item.th_criado_em)}</div></div></div>`).join('');
 }
 
 function abrirHistoricoCompleto() {
@@ -127,7 +127,7 @@ async function carregarMaterias() {
   const resposta = await fetch(API_MATERIAS, { headers: cabecalhos() });
   const materias = await resposta.json();
   const select = document.getElementById('materia');
-  select.innerHTML = '<option value="">Sem disciplina especifica</option>' + (Array.isArray(materias) ? materias.map((materia) => `<option value="${materia.di_id}">${materia.di_disciplina}</option>`).join('') : '');
+  select.innerHTML = '<option value="">Sem disciplina especifica</option>' + (Array.isArray(materias) ? materias.map((materia) => `<option value="${materia.di_id}">${escapeHtml(materia.di_disciplina)}</option>`).join('') : '');
 }
 
 async function carregarMetasCards() {
@@ -160,14 +160,14 @@ async function carregarMetasCards() {
   document.getElementById('metas-diarias-card').innerHTML = diarias.length
     ? diarias.map((item) => {
       const pct = progressoMeta(item, 'diaria');
-      return `<div class="mb-3"><strong>${item.di_disciplina || 'Meta geral'}</strong><div class="stat-value">${item.me_tempo_min} min</div><div class="progress-track"><div class="progress-fill fill-green" style="width:${pct}%"></div></div><div class="text-muted small mt-1">${pct}% concluido</div></div>`;
+      return `<div class="mb-3"><strong>${escapeHtml(item.di_disciplina) || 'Meta geral'}</strong><div class="stat-value">${item.me_tempo_min} min</div><div class="progress-track"><div class="progress-fill fill-green" style="width:${pct}%"></div></div><div class="text-muted small mt-1">${pct}% concluido</div></div>`;
     }).join('')
     : 'Nenhuma meta diaria cadastrada.';
 
   document.getElementById('metas-semanais-card').innerHTML = semanais.length
     ? semanais.map((item) => {
       const pct = progressoMeta(item, 'semanal');
-      return `<div class="mb-3"><strong>${item.di_disciplina || 'Meta geral'}</strong><div class="stat-value">${item.me_tempo_min} min</div><div class="progress-track"><div class="progress-fill fill-purple" style="width:${pct}%"></div></div><div class="text-muted small mt-1">${pct}% concluido</div></div>`;
+      return `<div class="mb-3"><strong>${escapeHtml(item.di_disciplina) || 'Meta geral'}</strong><div class="stat-value">${item.me_tempo_min} min</div><div class="progress-track"><div class="progress-fill fill-purple" style="width:${pct}%"></div></div><div class="text-muted small mt-1">${pct}% concluido</div></div>`;
     }).join('')
     : 'Nenhuma meta semanal cadastrada.';
 }

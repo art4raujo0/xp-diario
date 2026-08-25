@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { JWT_SECRET } = require('../config/jwt');
 
 // Importa a conexão com o banco de dados Neon
-const pool = require('../config/db'); 
+const pool = require('../config/db');
 
 router.post('/', async (req, res) => {
     
@@ -46,6 +47,7 @@ router.post('/', async (req, res) => {
 
         // 4. Valida senha com suporte a base legada (hash bcrypt ou texto puro)
         let senhaCorreta = false;
+        let migracaoLegado = null;
         const hash = usuario.us_senha_hash;
         const senhaLegada = usuario.us_senha;
 
@@ -53,8 +55,10 @@ router.post('/', async (req, res) => {
             senhaCorreta = await bcrypt.compare(senha, hash);
         } else if (senhaLegada && typeof senhaLegada === 'string') {
             senhaCorreta = senha === senhaLegada;
+            if (senhaCorreta) migracaoLegado = 'coluna_senha';
         } else if (hash && typeof hash === 'string') {
             senhaCorreta = senha === hash;
+            if (senhaCorreta) migracaoLegado = 'hash_texto_puro';
         }
 
         if (!senhaCorreta) {
@@ -77,19 +81,35 @@ router.post('/', async (req, res) => {
             return res.status(401).json({ erro: 'Credenciais inválidas.' });
         }
 
-        // 5. Sucesso: Acesso liberado! 
+        // 5. Sucesso: Acesso liberado!
         // Reseta as tentativas falhas para zero e remove qualquer bloqueio
         await pool.query(
             'UPDATE usuarios SET us_tentativas_falhas = 0, us_bloqueado_ate = NULL WHERE us_email = $1',
             [email]
         );
 
+        // 5b. Migra contas legadas (senha em texto puro) para bcrypt no primeiro login apos a correcao
+        if (migracaoLegado) {
+            const novoHash = await bcrypt.hash(senha, 10);
+            if (migracaoLegado === 'coluna_senha') {
+                await pool.query(
+                    'UPDATE usuarios SET us_senha_hash = $1, us_senha = NULL WHERE us_id = $2',
+                    [novoHash, usuario.us_id]
+                );
+            } else {
+                await pool.query(
+                    'UPDATE usuarios SET us_senha_hash = $1 WHERE us_id = $2',
+                    [novoHash, usuario.us_id]
+                );
+            }
+        }
+
         // 6. Sessão: Geração do token JWT com expiração configurada para 24h
         const tipo = usuario.us_tipo || 'aluno';
         const nome = usuario.us_nome || usuario.us_email;
         const token = jwt.sign(
             { id: usuario.us_id, nome, email: usuario.us_email, tipo },
-            process.env.JWT_SECRET || 'chave_super_secreta_padrao',
+            JWT_SECRET,
             { expiresIn: '24h' }
         );
 

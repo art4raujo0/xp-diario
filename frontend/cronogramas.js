@@ -54,7 +54,7 @@ async function carregarMaterias() {
   const res = await fetch(API_MATERIAS, { headers: cabecalhos() });
   const materias = await res.json();
   const select = document.getElementById('materia');
-  select.innerHTML = '<option value="">Selecione uma disciplina</option>' + (Array.isArray(materias) ? materias.map((m) => `<option value="${m.di_id}">${m.di_disciplina}</option>`).join('') : '');
+  select.innerHTML = '<option value="">Selecione uma disciplina</option>' + (Array.isArray(materias) ? materias.map((m) => `<option value="${m.di_id}">${escapeHtml(m.di_disciplina)}</option>`).join('') : '');
 }
 
 function montarCabecalhoSemana() {
@@ -83,7 +83,7 @@ function renderizarSemana() {
         const semanaDia = data.getDay() === 0 ? 6 : data.getDay() - 1;
         return semanaDia === indice && String(item.cr_horario_inicio).slice(0, 2) === hora.slice(0, 2);
       });
-      conteudo.push(`<div class="calendar-cell">${alvo.map((item) => `<div class="schedule-badge d-block mb-2" style="background:${item.di_cor || '#ede9fe'};color:${item.di_cor ? '#fff' : '#463acb'}">${item.di_disciplina || 'Disciplina'}<br><small>${formatarHorario(item.cr_horario_inicio)} · ${item.cr_duracao_min} min</small></div>`).join('')}</div>`);
+      conteudo.push(`<div class="calendar-cell">${alvo.map((item) => `<div class="schedule-badge d-block mb-2" style="background:${item.di_cor || '#ede9fe'};color:${item.di_cor ? '#fff' : '#463acb'}">${escapeHtml(item.di_disciplina) || 'Disciplina'}<br><small>${formatarHorario(item.cr_horario_inicio)} · ${item.cr_duracao_min} min</small></div>`).join('')}</div>`);
     });
   });
   grade.innerHTML = conteudo.join('');
@@ -97,7 +97,7 @@ function renderizarDia() {
   destino.innerHTML = itens.length ? itens.map((item) => `
     <div class="schedule-row py-3 border-bottom">
       <span class="schedule-time">${formatarHorario(item.cr_horario_inicio)}</span>
-      <strong>${item.di_disciplina || 'Disciplina'}</strong>
+      <strong>${escapeHtml(item.di_disciplina) || 'Disciplina'}</strong>
       <span>${item.cr_duracao_min} min</span>
     </div>`).join('') : '<div class="text-muted fw-bold p-3">Nenhuma sessao hoje.</div>';
 }
@@ -111,7 +111,7 @@ function renderizarAgenda() {
   }
 
   const ordenados = [...cronogramasCache].sort((a, b) => `${a.cr_data}${a.cr_horario_inicio}`.localeCompare(`${b.cr_data}${b.cr_horario_inicio}`));
-  lista.innerHTML = `<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Disciplina</th><th>Data</th><th>Inicio</th><th>Duracao</th><th class="text-end">Acoes</th></tr></thead><tbody>${ordenados.map((c) => `<tr><td><span class="d-flex align-items-center gap-2"><span class="schedule-dot" style="background:${c.di_cor || '#463acb'};"></span><span class="fw-semibold">${c.di_disciplina || '-'}</span></span></td><td class="text-muted small">${formatarDataBr(c.cr_data)}</td><td><span class="schedule-badge"><i class="fas fa-clock"></i>${formatarHorario(c.cr_horario_inicio)}</span></td><td class="fw-semibold">${c.cr_duracao_min} min</td><td class="text-end"><button class="btn-icon me-1" title="Editar" onclick='editar(${JSON.stringify(c)})'><i class="fas fa-edit"></i></button><button class="btn-icon danger" title="Excluir" onclick="deletar(${c.cr_id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
+  lista.innerHTML = `<div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Disciplina</th><th>Data</th><th>Inicio</th><th>Duracao</th><th class="text-end">Acoes</th></tr></thead><tbody>${ordenados.map((c) => `<tr><td><span class="d-flex align-items-center gap-2"><span class="schedule-dot" style="background:${c.di_cor || '#463acb'};"></span><span class="fw-semibold">${escapeHtml(c.di_disciplina) || '-'}</span></span></td><td class="text-muted small">${formatarDataBr(c.cr_data)}</td><td><span class="schedule-badge"><i class="fas fa-clock"></i>${formatarHorario(c.cr_horario_inicio)}</span></td><td class="fw-semibold">${c.cr_duracao_min} min</td><td class="text-end"><button class="btn-icon me-1" title="Editar" onclick='editar(${escapeHtml(JSON.stringify(c))})'><i class="fas fa-edit"></i></button><button class="btn-icon danger" title="Excluir" onclick="deletar(${c.cr_id})"><i class="fas fa-trash"></i></button></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function atualizarPeriodo() {

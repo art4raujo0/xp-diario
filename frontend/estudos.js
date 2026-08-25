@@ -148,7 +148,7 @@ async function carregarMaterias() {
   const select = document.getElementById('sessaoMateria');
   if (!select) return;
   select.innerHTML = materiasCache.length
-    ? '<option value="">Selecione uma disciplina</option>' + materiasCache.map((m) => `<option value="${m.di_id}">${m.di_disciplina}</option>`).join('')
+    ? '<option value="">Selecione uma disciplina</option>' + materiasCache.map((m) => `<option value="${m.di_id}">${escapeHtml(m.di_disciplina)}</option>`).join('')
     : '<option value="">Nenhuma disciplina cadastrada</option>';
 }
 
@@ -317,11 +317,11 @@ async function carregarHistorico() {
         <tbody>
           ${historico.map((a) => `
             <tr>
-              <td><span class="fw-semibold">${a.di_disciplina || '-'}</span></td>
+              <td><span class="fw-semibold">${escapeHtml(a.di_disciplina) || '-'}</span></td>
               <td class="text-muted small">${formatarData(a.at_data)}</td>
               <td><span class="xp-badge"><i class="fas fa-clock"></i> ${a.at_tempo_min} min</span></td>
               <td class="text-muted">${a.at_tarefas_concluidas > 0 ? a.at_tarefas_concluidas : '-'}</td>
-              <td class="text-muted small">${a.at_descricao || 'Sessao registrada pelo timer'}</td>
+              <td class="text-muted small">${escapeHtml(a.at_descricao) || 'Sessao registrada pelo timer'}</td>
             </tr>
           `).join('')}
         </tbody>

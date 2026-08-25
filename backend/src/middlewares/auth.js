@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const { JWT_SECRET } = require("../config/jwt");
 
 function autenticar(req, res, next) {
   const authHeader = req.headers.authorization || "";
@@ -9,10 +10,7 @@ function autenticar(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "chave_super_secreta_padrao"
-    );
+    const payload = jwt.verify(token, JWT_SECRET);
 
     req.usuario = {
       id: Number(payload.id),
