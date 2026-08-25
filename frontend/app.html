@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XP Di&aacute;rio - Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="layout">
+    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+    <aside class="sidebar">
+      <a class="brand" href="/app">
+        <div class="brand-icon"></div>
+        <div>
+          <div class="brand-name">XP<br><span class="brand-purple">Di&aacute;rio</span></div>
+          <div class="brand-sub">Estudo em aventura</div>
+        </div>
+      </a>
+      <nav class="sidebar-nav">
+        <a class="menu-link active" href="/app"><i class="fas fa-house"></i> Dashboard</a>
+        <a class="menu-link" href="/materias"><i class="fas fa-book-open"></i> Disciplinas</a>
+        <a class="menu-link" href="/cronogramas"><i class="fas fa-calendar-days"></i> Cronograma</a>
+        <a class="menu-link" href="/tarefas"><i class="fas fa-clipboard-check"></i> Tarefas</a>
+        <a class="menu-link" href="/metas"><i class="fas fa-bullseye"></i> Metas</a>
+        <a class="menu-link" href="/estudos"><i class="fas fa-clock"></i> Sess&otilde;es</a>
+        <a class="menu-link" href="/relatorio"><i class="fas fa-chart-column"></i> Relat&oacute;rios</a>
+        <a class="menu-link" href="/perfil"><i class="fas fa-user"></i> Perfil</a>
+      </nav>
+      <div class="sidebar-quest">
+        <div class="quest-hero"><div class="pixel-warrior"></div></div>
+        <div class="quest-note">Cada estudo &eacute; um passo rumo ao seu melhor! &#10024;</div>
+      </div>
+      <div class="ctx-switcher" onclick="abrirContexto()" title="Trocar contexto">
+        <div class="ctx-icon" id="ctx-icon"><i class="fas fa-user"></i></div>
+        <div class="ctx-info">
+          <div class="ctx-nome" id="ctx-nome">Minha &Aacute;rea</div>
+          <div class="ctx-sub">Contexto atual</div>
+        </div>
+        <i class="fas fa-right-left ctx-switch-icon"></i>
+      </div>
+      <div class="sidebar-footer">
+        <a class="menu-link logout" href="#" onclick="sair(event)"><i class="fas fa-right-from-bracket"></i> Sair</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="topbar">
+        <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <span class="topbar-brand fw-black">XP Di&aacute;rio</span>
+      </div>
+
+      <div class="app-topbar">
+        <label class="search-pill">
+          <i class="fas fa-magnifying-glass"></i>
+          <input aria-label="Buscar" placeholder="Buscar conteudos, disciplinas, tarefas...">
+          <span class="kbd">/</span>
+        </label>
+        <button id="btn-notificacoes" title="Configurar notificacoes" onclick="abrirModalNotificacoes()">
+          <i class="fas fa-bell"></i>
+          <span id="badge-notif"></span>
+        </button>
+        <div class="user-chip">
+          <div class="avatar-sprite"></div>
+          <div>
+            <div class="fw-black lh-1" data-user-name>Estudante</div>
+            <small class="text-muted fw-bold" data-user-level>N&iacute;vel 1</small>
+          </div>
+          <i class="fas fa-chevron-down ms-auto text-muted"></i>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="dashboard-main">
+          <article class="hero-card">
+            
+            
+            <div class="hero-copy">
+              <h1>Bem-vindo, <span data-user-first-name>Estudante</span>!</h1>
+              <p>Continue assim e alcance novos n&iacute;veis de conhecimento!</p>
+              <div class="hero-stats">
+                <div class="hero-stat">
+                  <span>🔥 Streak de estudos</span>
+                  <strong id="streak-valor">0 dias</strong>
+                  <small id="streak-melhor">Melhor: 0 dias</small>
+                </div>
+                <div class="hero-stat">
+                  <span>⭐ Seu nivel</span>
+                  <strong data-dashboard-level>N&iacute;vel 1</strong>
+                  <div class="progress-track xp-bar mt-2">
+                    <div class="progress-fill" data-dashboard-xp-bar style="width:0%"></div>
+                  </div>
+                  <small data-dashboard-xp>0 / 100 XP</small>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <div class="row g-3">
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">Sequencia</div>
+                  <div class="stat-value" id="streak-valor-card">0</div>
+                  <small class="text-muted fw-bold">dias em foco</small>
+                </div>
+                <div class="stat-icon icon-orange" id="streak-icon-container"><i class="fas fa-fire" id="streak-icon"></i></div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">Tempo</div>
+                  <div class="stat-value" id="tempo-estudado">0 min</div>
+                  <small class="text-muted fw-bold">esta semana</small>
+                </div>
+                <div class="stat-icon icon-blue"><i class="fas fa-clock"></i></div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">Metas</div>
+                  <div class="stat-value" id="metas-atingidas">0/0</div>
+                  <small class="text-muted fw-bold">concluidas</small>
+                </div>
+                <div class="stat-icon icon-purple"><i class="fas fa-bullseye"></i></div>
+              </div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="stat-card">
+                <div>
+                  <div class="stat-label">Tarefas</div>
+                  <div class="stat-value" id="tarefas-concluidas">0</div>
+                  <small class="text-muted fw-bold">finalizadas</small>
+                </div>
+                <div class="stat-icon icon-green"><i class="fas fa-circle-check"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <article class="game-card">
+              <div class="card-title-row">
+                <h3 class="card-title"><span class="pixel-icon icon-blue"><i class="fas fa-book"></i></span> Progresso por Disciplina</h3>
+                <a class="small-link" href="/materias">Ver todas</a>
+              </div>
+              <div id="dashboard-disciplinas">
+                <p class="text-muted fw-bold mb-0">Carregando disciplinas...</p>
+              </div>
+            </article>
+
+            <article class="game-card">
+              <div class="card-title-row">
+                <h3 class="card-title"><span class="pixel-icon icon-pink"><i class="fas fa-calendar-day"></i></span> Cronograma de Hoje</h3>
+                <a class="small-link" href="/cronogramas">Ver completo</a>
+              </div>
+              <div id="dashboard-cronogramas">
+                <p class="text-muted fw-bold mb-0">Carregando cronograma...</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-2">
+            <article class="game-card">
+              <div class="card-title-row">
+                <h3 class="card-title"><span class="pixel-icon icon-blue"><i class="fas fa-stopwatch"></i></span> Tempo de estudos esta semana</h3>
+              </div>
+              <div class="stat-value" id="dashboard-semana-tempo">0 min</div>
+              <div class="text-success fw-black mb-3" id="dashboard-semana-variacao">Sem compara&ccedil;&atilde;o anterior</div>
+              <div class="bar-chart" id="dashboard-semana-grafico"></div>
+            </article>
+
+            <article class="game-card">
+              <div class="card-title-row">
+                <h3 class="card-title"><span class="pixel-icon icon-green"><i class="fas fa-list-check"></i></span> Tarefas de Estudo</h3>
+                <a class="small-link" href="/tarefas">Ver todas</a>
+              </div>
+              <div id="dashboard-tarefas">
+                <p class="text-muted fw-bold mb-0">Carregando tarefas...</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <aside class="dashboard-side">
+          <article class="game-card">
+            <div class="card-title-row">
+              <h3 class="card-title"><span class="pixel-icon icon-green"><i class="fas fa-bullseye"></i></span> Metas de Hoje</h3>
+              <a class="small-link" href="/metas">Ver todas</a>
+            </div>
+            <div class="d-flex align-items-center justify-content-between gap-3">
+              <div><div class="stat-value" id="metas-hoje-total">0 / 0</div><strong>tempo planejado</strong></div>
+              <div class="chest"></div>
+            </div>
+            <div class="progress-track my-3"><div class="progress-fill fill-green" id="metas-hoje-barra" style="width:0%"></div></div>
+            <p class="mb-0 fw-bold text-muted">Falta pouco para a recompensa!</p>
+          </article>
+
+          <article class="game-card">
+            <div class="card-title-row">
+              <h3 class="card-title"><span class="pixel-icon icon-purple"><i class="fas fa-star"></i></span> Metas da Semana</h3>
+              <a class="small-link" href="/metas">Ver todas</a>
+            </div>
+            <div class="d-flex align-items-center justify-content-between gap-3">
+              <div><div class="stat-value" id="metas-semana-total">0 / 0</div><strong>tempo planejado</strong></div>
+              <div class="chest"></div>
+            </div>
+            <div class="progress-track my-3"><div class="progress-fill fill-purple" id="metas-semana-barra" style="width:0%"></div></div>
+            <p class="mb-0 fw-bold text-muted">Seu progresso semanal aparece aqui.</p>
+          </article>
+
+          <article class="game-card">
+            <div class="card-title-row">
+              <h3 class="card-title"><span class="pixel-icon icon-yellow"><i class="fas fa-crown"></i></span> Seu Progresso</h3>
+            </div>
+            <div class="grid-2 mb-3">
+              <div class="p-3 rounded-4" style="background:#fff8e1"><div class="fw-black text-muted">Moedas</div><div class="stat-value" id="dashboard-moedas">0</div></div>
+              <div class="p-3 rounded-4" style="background:#eef2ff"><div class="fw-black text-muted">XP</div><div class="stat-value" data-user-xp>0</div></div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+              <div class="flex-grow-1">
+                <strong>Proxima recompensa</strong>
+                <div class="text-muted fw-bold small" id="dashboard-proxima-recompensa">Faltam 100 XP</div>
+                <div class="progress-track mt-2"><div class="progress-fill fill-yellow" data-dashboard-xp-bar style="width:0%"></div></div>
+              </div>
+              <div class="chest"></div>
+            </div>
+          </article>
+
+          <article class="game-card">
+            <div class="card-title-row">
+              <h3 class="card-title"><span class="pixel-icon icon-orange"><i class="fas fa-trophy"></i></span> Conquistas Recentes</h3>
+              <a class="small-link" href="/conquistas">Ver todas</a>
+            </div>
+            <div class="achievement-list" id="dashboard-conquistas">
+              <p class="text-muted fw-bold mb-0">Carregando conquistas...</p>
+            </div>
+            <div id="dica-mestre"></div>
+          </article>
+
+          <article class="game-card">
+            <div class="card-title-row">
+              <h3 class="card-title"><span class="pixel-icon icon-purple"><i class="fas fa-chart-line"></i></span> Desempenho Resumido</h3>
+            </div>
+            <div class="d-flex align-items-end gap-3 mb-2">
+              <div class="stat-value" id="dashboard-desempenho-percentual">0%</div>
+              <div class="text-success fw-black mb-2" id="dashboard-desempenho-variacao">0%</div>
+            </div>
+            <p class="fw-bold text-muted">Desempenho geral</p>
+            <div class="line-chart" id="dashboard-desempenho-chart"></div>
+          </article>
+        </aside>
+      </div>
+
+      <div class="card-panel p-4 mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="card-title mb-0"><span class="pixel-icon icon-purple"><i class="fas fa-flag-checkered"></i></span> Progresso das Metas Ativas</h3>
+          <span id="progresso-percentual" class="badge-soft badge-purple">0%</span>
+        </div>
+        <div id="progresso-com-dados">
+          <div class="progress-track mb-2">
+            <div id="progresso-barra" class="progress-fill fill-purple" role="progressbar" style="width: 0%;"></div>
+          </div>
+          <p class="text-muted fw-bold small mb-0 mt-2">Complete suas sess&otilde;es de estudo para avan&ccedil;ar no progresso das metas.</p>
+        </div>
+        <div id="progresso-vazio" class="d-none text-center py-2">
+          <p class="text-muted small mb-0" id="mensagem-vazio"></p>
+        </div>
+      </div>
+
+      <div class="slime-corner">
+        <div class="speech-bubble">Continue assim!<br>Voce e incrivel! 💚</div>
+        <div class="pixel-slime"></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal fade" id="modalNotificacoes" tabindex="-1" aria-labelledby="modalNotifLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-black" id="modalNotifLabel"><i class="fas fa-bell me-2 text-primary"></i>Notificacoes de Lembrete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body pt-3">
+          <p class="text-muted fw-bold small mb-4">Receba lembretes diarios no seu e-mail para nao esquecer de estudar.</p>
+          <div class="d-flex align-items-center justify-content-between mb-4 p-3 rounded-4" style="background:#f8faff;">
+            <div>
+              <div class="fw-black text-dark">Ativar lembretes</div>
+              <div class="text-muted small fw-bold">Voce recebera 1 e-mail por dia no horario escolhido</div>
+            </div>
+            <div class="form-check form-switch mb-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="notif-ativo">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label for="notif-horario" class="form-label">Horario do lembrete</label>
+            <input type="time" class="form-control" id="notif-horario">
+          </div>
+          <div class="mb-1">
+            <label for="notif-fuso" class="form-label">Fuso horario</label>
+            <select class="form-select" id="notif-fuso">
+              <option value="America/Sao_Paulo">Brasilia (UTC-3)</option>
+              <option value="America/Manaus">Manaus (UTC-4)</option>
+              <option value="America/Belem">Belem / Fortaleza (UTC-3)</option>
+              <option value="America/Noronha">Fernando de Noronha (UTC-2)</option>
+              <option value="America/Rio_Branco">Acre (UTC-5)</option>
+              <option value="America/New_York">New York (UTC-5/-4)</option>
+              <option value="Europe/Lisbon">Lisboa (UTC+0/+1)</option>
+              <option value="Europe/London">Londres (UTC+0/+1)</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </div>
+          <div id="notif-feedback" class="mt-3 d-none"></div>
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btn-salvar-notif" onclick="salvarNotificacoes()">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/utils.js"></script>
+  <script src="/context.js"></script>
+  <script src="/app.js"></script>
+  <script>
+    const streakMirror = document.getElementById('streak-valor-card');
+    const heroStreak = document.getElementById('streak-valor');
+    const observer = new MutationObserver(() => {
+      if (streakMirror && heroStreak) streakMirror.textContent = heroStreak.textContent.replace(/\D+/g, '') || heroStreak.textContent;
+    });
+    if (heroStreak) observer.observe(heroStreak, { childList: true });
+  </script>
+</body>
+</html>
